@@ -1,0 +1,114 @@
+from datetime import datetime
+from decimal import Decimal
+
+from sqlalchemy import ForeignKey
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+from task_1.infrastructure.database import BaseModel
+
+
+class Genre(BaseModel):
+    __tablename__ = "genre"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    name: Mapped[str] = mapped_column(unique=True)
+
+    books: Mapped[list["Book"]] = relationship(back_populates="genre")
+
+
+class Author(BaseModel):
+    __tablename__ = "author"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    name: Mapped[str] = mapped_column(unique=True)
+
+    books: Mapped[list["Book"]] = relationship(back_populates="author")
+
+
+class Book(BaseModel):
+    __tablename__ = "book"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    title: Mapped[str]
+    price: Mapped[Decimal]
+    amount: Mapped[int] = mapped_column(default=0)
+
+    genre_id: Mapped[int] = mapped_column(ForeignKey("genre.id"))
+    author_id: Mapped[int] = mapped_column(ForeignKey("author.id"))
+
+    genre: Mapped["Genre"] = relationship(back_populates="books")
+    author: Mapped["Author"] = relationship(back_populates="books")
+
+    buy_books: Mapped[list["BuyBook"]] = relationship(back_populates="book")
+
+
+class City(BaseModel):
+    __tablename__ = "city"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    name: Mapped[str] = mapped_column(unique=True)
+    delivery_time: Mapped[int]
+
+    clients: Mapped[list["Client"]] = relationship(back_populates="city")
+
+
+class Client(BaseModel):
+    __tablename__ = "client"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    name: Mapped[str]
+    email: Mapped[str] = mapped_column(unique=True)
+
+    city_id: Mapped[int] = mapped_column(ForeignKey("city.id"))
+
+    city: Mapped["City"] = relationship(back_populates="clients")
+    buys: Mapped[list["Buy"]] = relationship(back_populates="client")
+
+
+class Buy(BaseModel):
+    __tablename__ = "buy"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    wishes: Mapped[str]
+
+    client_id: Mapped[int] = mapped_column(ForeignKey("client.id"))
+
+    client: Mapped["Client"] = relationship(back_populates="buys")
+
+    buy_books: Mapped[list["BuyBook"]] = relationship(back_populates="buy")
+    buy_steps: Mapped[list["BuyStep"]] = relationship(back_populates="buy")
+
+
+class BuyBook(BaseModel):
+    __tablename__ = "buy_book"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    amount: Mapped[int] = mapped_column(default=1)
+    book_id: Mapped[int] = mapped_column(ForeignKey("book.id"))
+    buy_id: Mapped[int] = mapped_column(ForeignKey("buy.id"))
+
+    buy: Mapped["Buy"] = relationship(back_populates="buy_books")
+    book: Mapped["Book"] = relationship(back_populates="buy_books")
+
+
+class Step(BaseModel):
+    __tablename__ = "step"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    processing_stage: Mapped[str]
+
+    buy_steps: Mapped[list["BuyStep"]] = relationship(back_populates="step")
+
+
+class BuyStep(BaseModel):
+    __tablename__ = "buy_step"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    start: Mapped[datetime]
+    end: Mapped[datetime | None]
+
+    buy_id: Mapped[int] = mapped_column(ForeignKey("buy.id"))
+    step_id: Mapped[int] = mapped_column(ForeignKey("step.id"))
+
+    buy: Mapped["Buy"] = relationship(back_populates="buy_steps")
+    step: Mapped["Step"] = relationship(back_populates="buy_steps")
