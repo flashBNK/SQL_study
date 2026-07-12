@@ -1,8 +1,8 @@
 from decimal import Decimal
 from datetime import datetime
 
-from task_1.infrastructure.database import async_session_factory
-from task_1.infrastructure.models.models import Book, Genre, Author, Step, BuyBook, Buy, BuyStep, Client, City
+from task_1.infrastructure_1.database import async_session_factory
+from task_1.infrastructure_1.models.models import Book, Genre, Author, Step, BuyBook, Buy, BuyStep, Client, City
 
 
 async def insert_data():

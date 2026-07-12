@@ -1,7 +1,7 @@
 import asyncio
-from infrastructure.database import BaseModel, engine
-from infrastructure.repo.orm import find_buys_by_client, list_books_by_genre, find_steps_by_buy
-from infrastructure.repo.insert_data import insert_data
+from infrastructure_1.database import BaseModel, engine
+from infrastructure_1.repo.orm import find_buys_by_client, list_books_by_genre, find_steps_by_buy
+from infrastructure_1.repo.insert_data import insert_data
 
 
 async def create_tables():

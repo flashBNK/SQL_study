@@ -1,7 +1,7 @@
 from sqlalchemy import select
 
-from task_1.infrastructure.database import async_session_factory
-from task_1.infrastructure.models.models import Book, Genre, Author, Step, BuyBook, Buy, BuyStep, Client
+from task_1.infrastructure_1.database import async_session_factory
+from task_1.infrastructure_1.models.models import Book, Genre, Author, Step, BuyBook, Buy, BuyStep, Client
 
 
 async def find_buys_by_client(client_name: str):

@@ -4,7 +4,7 @@ from decimal import Decimal
 from sqlalchemy import ForeignKey
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from task_1.infrastructure.database import BaseModel
+from task_1.infrastructure_1.database import BaseModel
 
 
 class Genre(BaseModel):
