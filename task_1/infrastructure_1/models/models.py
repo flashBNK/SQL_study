@@ -1,7 +1,7 @@
 from datetime import datetime
 from decimal import Decimal
 
-from sqlalchemy import ForeignKey
+from sqlalchemy import ForeignKey, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from task_1.infrastructure_1.database import BaseModel
@@ -9,6 +9,10 @@ from task_1.infrastructure_1.database import BaseModel
 
 class Genre(BaseModel):
     __tablename__ = "genre"
+
+    __table_args__ = (
+        UniqueConstraint('name', name="unique_genre_name"),
+    )
 
     id: Mapped[int] = mapped_column(primary_key=True)
     name: Mapped[str] = mapped_column(unique=True)
@@ -18,6 +22,10 @@ class Genre(BaseModel):
 
 class Author(BaseModel):
     __tablename__ = "author"
+
+    __table_args__ = (
+        UniqueConstraint('name', name="unique_author_name"),
+    )
 
     id: Mapped[int] = mapped_column(primary_key=True)
     name: Mapped[str] = mapped_column(unique=True)
@@ -33,8 +41,8 @@ class Book(BaseModel):
     price: Mapped[Decimal]
     amount: Mapped[int] = mapped_column(default=0)
 
-    genre_id: Mapped[int] = mapped_column(ForeignKey("genre.id"))
-    author_id: Mapped[int] = mapped_column(ForeignKey("author.id"))
+    genre_id: Mapped[int] = mapped_column(ForeignKey("genre.id"), index=True)
+    author_id: Mapped[int] = mapped_column(ForeignKey("author.id"), index=True)
 
     genre: Mapped["Genre"] = relationship(back_populates="books")
     author: Mapped["Author"] = relationship(back_populates="books")
@@ -44,6 +52,10 @@ class Book(BaseModel):
 
 class City(BaseModel):
     __tablename__ = "city"
+
+    __table_args__ = (
+        UniqueConstraint('name', name="unique_city_name"),
+    )
 
     id: Mapped[int] = mapped_column(primary_key=True)
     name: Mapped[str] = mapped_column(unique=True)
@@ -55,11 +67,15 @@ class City(BaseModel):
 class Client(BaseModel):
     __tablename__ = "client"
 
+    __table_args__ = (
+        UniqueConstraint('email', name="unique_client_email"),
+    )
+
     id: Mapped[int] = mapped_column(primary_key=True)
     name: Mapped[str]
     email: Mapped[str] = mapped_column(unique=True)
 
-    city_id: Mapped[int] = mapped_column(ForeignKey("city.id"))
+    city_id: Mapped[int] = mapped_column(ForeignKey("city.id"), index=True)
 
     city: Mapped["City"] = relationship(back_populates="clients")
     buys: Mapped[list["Buy"]] = relationship(back_populates="client")
@@ -71,7 +87,7 @@ class Buy(BaseModel):
     id: Mapped[int] = mapped_column(primary_key=True)
     wishes: Mapped[str]
 
-    client_id: Mapped[int] = mapped_column(ForeignKey("client.id"))
+    client_id: Mapped[int] = mapped_column(ForeignKey("client.id"), index=True)
 
     client: Mapped["Client"] = relationship(back_populates="buys")
 
@@ -84,8 +100,8 @@ class BuyBook(BaseModel):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     amount: Mapped[int] = mapped_column(default=1)
-    book_id: Mapped[int] = mapped_column(ForeignKey("book.id"))
-    buy_id: Mapped[int] = mapped_column(ForeignKey("buy.id"))
+    book_id: Mapped[int] = mapped_column(ForeignKey("book.id"), index=True)
+    buy_id: Mapped[int] = mapped_column(ForeignKey("buy.id"), index=True)
 
     buy: Mapped["Buy"] = relationship(back_populates="buy_books")
     book: Mapped["Book"] = relationship(back_populates="buy_books")
@@ -107,8 +123,8 @@ class BuyStep(BaseModel):
     start: Mapped[datetime]
     end: Mapped[datetime | None]
 
-    buy_id: Mapped[int] = mapped_column(ForeignKey("buy.id"))
-    step_id: Mapped[int] = mapped_column(ForeignKey("step.id"))
+    buy_id: Mapped[int] = mapped_column(ForeignKey("buy.id"), index=True)
+    step_id: Mapped[int] = mapped_column(ForeignKey("step.id"), index=True)
 
     buy: Mapped["Buy"] = relationship(back_populates="buy_steps")
     step: Mapped["Step"] = relationship(back_populates="buy_steps")

@@ -2,7 +2,7 @@ from pydantic import BaseModel
 from datetime import datetime
 
 
-class TreadingResults(BaseModel):
+class TradingResults(BaseModel):
     exchange_product_id: str
     exchange_product_name: str
     delivery_basis_name: str

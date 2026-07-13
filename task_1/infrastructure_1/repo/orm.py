@@ -7,15 +7,10 @@ from task_1.infrastructure_1.models.models import Book, Genre, Author, Step, Buy
 async def find_buys_by_client(client_name: str):
     async with async_session_factory() as session:
         stmt = (
-            select(Client).where(Client.name == client_name)
-        )
-        result = await session.execute(stmt)
-        client = result.scalar_one_or_none()
-
-        stmt = (
             select(Buy.wishes, Book.title)
-            .select_from(Buy)
-            .where(Buy.client_id == client.id)
+            .select_from(Client)
+            .where(Client.name == client_name)
+            .join(Buy, Buy.client_id == Client.id)
             .join(BuyBook, BuyBook.buy_id == Buy.id)
             .join(Book, Book.id == BuyBook.book_id)
         )
@@ -54,4 +49,4 @@ async def find_steps_by_buy(buy_id: int):
         rows = (await session.execute(stmt)).all()
 
         for client_name, processing_stage, start, end in rows:
-            print(f"{client_name} | {processing_stage}: {start.strftime('%Y-%m-%d %H:%M')} - {end.strftime('%Y-%m-%d %H:%M')}")
+            print(f"{client_name} | {processing_stage}: {start.strftime('%Y-%m-%d %H:%M')} - {end.strftime('%Y-%m-%d %H:%M') if end else "В пути"}")

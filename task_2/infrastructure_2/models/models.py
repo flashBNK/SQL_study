@@ -1,8 +1,8 @@
 from datetime import datetime
 from decimal import Decimal
 
-from sqlalchemy import func, UniqueConstraint, BigInteger
-from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy import func, UniqueConstraint
+from sqlalchemy.orm import Mapped, mapped_column
 
 from task_2.infrastructure_2.database import BaseModel
 
@@ -21,8 +21,8 @@ class SpimexTradingResults(BaseModel):
     delivery_basis_id: Mapped[str]
     delivery_basis_name: Mapped[str]
     delivery_type_id: Mapped[str]
-    volume: Mapped[int]
-    total: Mapped[BigInteger] = mapped_column(BigInteger)
+    volume: Mapped[Decimal]
+    total: Mapped[Decimal]
     count: Mapped[int]
     date: Mapped[datetime]
     created_on: Mapped[datetime] = mapped_column(server_default=func.now())

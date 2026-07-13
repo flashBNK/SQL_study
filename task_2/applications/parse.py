@@ -1,14 +1,14 @@
 import re
-
-import httpx
-import asyncio
 import pandas
 import pdfplumber
-from bs4 import BeautifulSoup
-from urllib.parse import urljoin
-from task_2.applications.models import Bulletin, TreadingResults
+from task_2.applications.models import TradingResults
 from io import BytesIO
 from datetime import datetime
+
+from task_2.applications.downloader import get_spimex_files
+
+import logging
+logger = logging.getLogger(__name__)
 
 pandas.set_option("display.max_columns", None)
 pandas.set_option("display.max_colwidth", None)
@@ -17,51 +17,17 @@ pandas.set_option("display.max_colwidth", None)
 URL = "https://spimex.com/markets/oil_products/trades/results/"
 
 
-
-async def get_pdf_files(url):
-    page = 1
-
-    async with httpx.AsyncClient(headers = {"User-Agent": "Mozilla/5.0"}) as client:
-        while True:
-            print(f"Страница {page} начала парситься в базу")
-            params = {
-                "page": f"page-{page}",
-                "bxajaxid": "d609bce6ada86eff0b6f7e49e6bae904"
-            }
-            response = await client.get(url, params=params)
-
-            soup = BeautifulSoup(response.text, features="html.parser")
-
-            for link in soup.find_all("a", href=True):
-                href = link["href"]
-
-                if ".xls" in href:
-                    res = await client.get(urljoin(URL, href))
-                    res.raise_for_status()
-                    yield Bulletin(url=urljoin(URL, href), content=res.content, type="xls")
-                elif ".pdf" in href:
-                    res = await client.get(urljoin(URL, href))
-                    res.raise_for_status()
-                    yield Bulletin(url=urljoin(URL, href), content=res.content, type="pdf")
-
-            await asyncio.sleep(0.5)
-            if not (".pdf" in response.text or ".xls" in response.text):
-                break
-            print(f"Страница {page} внесена в базу")
-            page += 1
-
-
 async def converting_in_scheme():
-    async for bull in get_pdf_files(URL):
+    async for bull in get_spimex_files(URL):
         flag = False
         skip_row = []
         file = BytesIO(bull.content)
         if bull.type == "xls":
-            print(f".xls файл начал парситься")
+            logger.debug(".xls файл начал парситься")
             data = pandas.read_excel(file, engine="xlrd", header=None)
             date = data.iat[3, 1][-10:]
             if int(date[-4:]) < 2023:
-                print(f"файл слишком старый ({date})")
+                logger.error("Файл слишком старый %s", date)
                 break
             for i, row in data.iterrows():
                 row = row.to_dict()
@@ -70,7 +36,7 @@ async def converting_in_scheme():
                 elif flag and i not in skip_row:
                     if row[14] != "-" and isinstance(row[2], str):
                         try:
-                            result = TreadingResults(
+                            result = TradingResults(
                                 exchange_product_id=row[1],
                                 exchange_product_name=row[2],
                                 delivery_basis_name=row[3],
@@ -79,13 +45,9 @@ async def converting_in_scheme():
                                 date=datetime.strptime(date, "%d.%m.%Y"))
 
                             yield result
-                        except Exception:
-                            print("Файл:", bull.url)
-                            print("Дата:", date)
-                            print("Строка:", i)
-                            print(row)
-                            print(type(row[2]))
-
+                        except Exception as e:
+                            logger.error("Файл: %s \nДата: %s \nСтрока: %s \nОшибка: %s", bull.url, date, row, e)
+                            continue
 
                 if row[1] == "Единица измерения: Метрическая тонна":
                     flag = True
@@ -93,7 +55,7 @@ async def converting_in_scheme():
                     skip_row.append(int(i) + 2)
 
         else:
-            print(f".pdf файл начал парситься")
+            logger.debug(".pdf файл начал парситься")
             with pdfplumber.open(BytesIO(bull.content)) as pdf:
                 date_re = re.compile(r"\d{2}\.\d{2}\.\d{4}")
                 words = pdf.pages[0].extract_words()
@@ -102,10 +64,12 @@ async def converting_in_scheme():
 
                 for i, word in enumerate(words):
                     if date_re.fullmatch(word["text"]):
-                        print(word["text"])
                         date = word["text"]
                         date = datetime.strptime(date, "%d.%m.%Y")
                         break
+
+                if date < datetime.strptime("30.12.2023", "%d.%m.%Y"):
+                    logger.error("Файл слишком старый %s", date)
 
                 for page_num, page in enumerate(pdf.pages):
 
@@ -150,25 +114,22 @@ async def converting_in_scheme():
 
                             if row[13] != "-" and isinstance(row[1], str):
                                 try:
-                                    result = TreadingResults(
+                                    result = TradingResults(
                                         exchange_product_id=clean(row[0]),
                                         exchange_product_name=clean(row[1]),
                                         delivery_basis_name=clean(row[2]),
-                                        volume=int(row[3]),
-                                        total=int(float(row[4])),
-                                        count=int(row[13]),
+                                        volume=to_int(row[3]),
+                                        total=to_int(float(row[4])),
+                                        count=to_int(row[13]),
                                         date=date
                                     )
 
                                     yield result
 
                                 except Exception as e:
-                                    print("Файл:", bull.url)
-                                    print("Дата:", date)
-                                    print(row)
-                                    print(e)
-                                    break
-        print(f" файл проверен")
+                                    logger.error("Файл: %s \nДата: %s \nСтрока: %s \nОшибка: %s", bull.url, date, row, e)
+                                    continue
+        logger.debug("Файл проверен")
 
 
 
@@ -176,3 +137,6 @@ def clean(value):
     if isinstance(value, str):
         return " ".join(value.split())
     return value
+
+def to_int(value):
+    return int("".join(str(value).split(" ")))

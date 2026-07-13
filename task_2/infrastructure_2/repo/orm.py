@@ -1,9 +1,11 @@
-from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert
 
 from task_2.infrastructure_2.database import async_session_factory
 from task_2.applications.parse import converting_in_scheme
 from task_2.infrastructure_2.models.models import SpimexTradingResults
+
+import logging
+logger = logging.getLogger(__name__)
 
 
 
@@ -34,6 +36,8 @@ async def insert_trading_results():
                 )
 
                 await session.execute(result)
+                await session.commit()
+                logger.info("Батч из %s элементов отправлен в базу", len(batch))
                 batch.clear()
 
         if batch:
@@ -46,3 +50,4 @@ async def insert_trading_results():
             await session.execute(result)
 
         await session.commit()
+        logger.info("Все новые данные внесены в базу")

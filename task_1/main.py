@@ -1,7 +1,7 @@
 import asyncio
-from infrastructure_1.database import BaseModel, engine
-from infrastructure_1.repo.orm import find_buys_by_client, list_books_by_genre, find_steps_by_buy
-from infrastructure_1.repo.insert_data import insert_data
+from task_1.infrastructure_1.database import BaseModel, engine
+from task_1.infrastructure_1.repo.orm import find_buys_by_client, list_books_by_genre, find_steps_by_buy
+from task_1.infrastructure_1.repo.insert_data import insert_data
 
 
 async def create_tables():
@@ -13,7 +13,10 @@ async def main():
     await insert_data()
     await list_books_by_genre()
     print("\n" * 2)
-    await find_buys_by_client(client_name="Алексей")
+    try:
+        await find_buys_by_client(client_name="Алексей")
+    except:
+        print("Клиент по имени Алексей не найден")
     print("\n" * 2)
     await find_steps_by_buy(buy_id=1)
 
