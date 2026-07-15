@@ -1,35 +1,74 @@
 from decimal import Decimal
 from datetime import datetime
+from sqlalchemy import select
+from sqlalchemy.dialects.postgresql import insert
 
 from task_1.infrastructure_1.database import async_session_factory
 from task_1.infrastructure_1.models.models import Book, Genre, Author, Step, BuyBook, Buy, BuyStep, Client, City
 
 
-async def insert_data():
+async def insert_start_data():
     async with async_session_factory() as session:
-        genre1 = Genre(name="Антиутопия")
-        genre2 = Genre(name="фэнтези")
+        stmt = insert(Genre).values([{"name": "Антиутопия"}, {"name": "Фэнтези"}])
+        result = stmt.on_conflict_do_nothing(
+            constraint="unique_genre_name"
+        )
+        await session.execute(result)
 
-        author1 = Author(name="Евгений Замятин")
-        author2 = Author(name="Джоан Роулинг")
-        author3 = Author(name="Джордж Оруэлл")
+        dystopia = await session.scalar(
+            select(Genre).where(Genre.name == "Антиутопия")
+        )
+        fantasy = await session.scalar(
+            select(Genre).where(Genre.name == "Фэнтези")
+        )
 
-        city1 = City(name="Москва", delivery_time=2)
-        city2 = City(name="Сургут", delivery_time=5)
+        stmt = insert(Author).values([{"name": "Евгений Замятин"}, {"name": "Джоан Роулинг"}, {"name": "Джордж Оруэлл"}])
+        result = stmt.on_conflict_do_nothing(
+            constraint="unique_author_name"
+        )
+        await session.execute(result)
 
-        step1 = Step(processing_stage="сборка")
-        step2 = Step(processing_stage="доставка")
-        step3 = Step(processing_stage="получение")
+        author1 = await session.scalar(
+            select(Author).where(Author.name == "Евгений Замятин")
+        )
+        author2 = await session.scalar(
+            select(Author).where(Author.name == "Джоан Роулинг")
+        )
+        author3 = await session.scalar(
+            select(Author).where(Author.name == "Джордж Оруэлл")
+        )
 
+        stmt = insert(City).values([{"name": "Москва", "delivery_time": 2}, {"name": "Сургут", "delivery_time": 5}])
+        result = stmt.on_conflict_do_nothing(
+            constraint="unique_city_name"
+        )
+        await session.execute(result)
 
-        session.add_all([genre1, genre2, author1, author2, author3, city1, city2, step1, step2, step3])
+        city1 = await session.scalar(
+            select(City).where(City.name == "Москва")
+        )
+        city2 = await session.scalar(
+            select(City).where(City.name == "Сургут")
+        )
+
+        session.add_all([{"processing_stage": "сборка"}, {"processing_stage": "доставка"}, {"processing_stage": "получение"}])
         await session.flush()
+
+        step1 = await session.scalar(
+            select(Step).where(Step.processing_stage == "сборка")
+        )
+        step2 = await session.scalar(
+            select(Step).where(Step.processing_stage == "доставка")
+        )
+        step3 = await session.scalar(
+            select(Step).where(Step.processing_stage == "получение")
+        )
 
         book1 = Book(
             title="Мы",
             price=Decimal("700.00"),
             amount=100,
-            genre_id=genre1.id,
+            genre_id=dystopia.id,
             author_id=author1.id,
         )
 
@@ -37,10 +76,9 @@ async def insert_data():
             title="1984",
             price=Decimal("800.00"),
             amount=60,
-            genre_id=genre1.id,
+            genre_id=dystopia.id,
             author_id=author3.id,
         )
-        session.add_all([book1, book2])
 
         harry_potter_titles = ["Гарри Поттер и философский камень", "Гарри Поттер и Тайная комната", "Гарри Поттер и узник Азкабана", "Гарри Поттер и Кубок огня", "Гарри Поттер и Орден Феникса", "Гарри Поттер и Принц-полукровка", "Гарри Поттер и Дары Смерти"]
         harry_potter_books = []
@@ -50,7 +88,7 @@ async def insert_data():
                 title=title,
                 price=Decimal("1000.00"),
                 amount=150,
-                genre_id=genre2.id,
+                genre_id=fantasy.id,
                 author_id=author2.id,
             )
             harry_potter_books.append(book)
@@ -58,26 +96,30 @@ async def insert_data():
         session.add_all([book1, book2, *harry_potter_books])
         await session.flush()
 
-        client1 = Client(
-            name="Александр",
-            email="alex123@gmail.com",
-            city_id=city1.id,
+
+
+        stmt = insert(Client).values([{"name": "Александр", "email": "alex123@gmail.com", "city_id": city1.id},
+                                      {"name": "Алексей", "email": "leha123@gmail.com", "city_id": city1.id},
+                                      {"name": "Тимур", "email": "Tima123@gmail.com", "city_id": city2.id},
+                                      ])
+        result = stmt.on_conflict_do_nothing(
+            constraint="unique_client_email"
+        )
+        await session.execute(result)
+
+        client1 = await session.scalar(
+            select(Client).where(Client.email == "alex123@gmail.com")
         )
 
-        client2 = Client(
-            name="Алексей",
-            email="leha123@gmail.com",
-            city_id=city1.id,
+        client2 = await session.scalar(
+            select(Client).where(Client.email == "leha123@gmail.com")
         )
 
-        client3 = Client(
-            name="Тимур",
-            email="Tima123@gmail.com",
-            city_id=city2.id,
+        client3 = await session.scalar(
+            select(Client).where(Client.email == "Tima123@gmail.com")
         )
 
-        session.add_all([client1, client2, client3])
-        await session.flush()
+
 
         buy_alex = Buy(
             wishes="Доставка до двери",

@@ -110,8 +110,12 @@ class BuyBook(BaseModel):
 class Step(BaseModel):
     __tablename__ = "step"
 
+    __table_args__ = (
+        UniqueConstraint('processing_stage', name="unique_step_processing_stage"),
+    )
+
     id: Mapped[int] = mapped_column(primary_key=True)
-    processing_stage: Mapped[str]
+    processing_stage: Mapped[str] = mapped_column(unique=True)
 
     buy_steps: Mapped[list["BuyStep"]] = relationship(back_populates="step")
 
