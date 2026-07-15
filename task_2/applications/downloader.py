@@ -1,22 +1,23 @@
-import httpx
 import asyncio
-from bs4 import BeautifulSoup
+import logging
 from urllib.parse import urljoin
+
+import httpx
+from bs4 import BeautifulSoup
 from task_2.applications.models import Bulletin
 
-import logging
 logger = logging.getLogger(__name__)
 
 
 async def get_spimex_files(url):
     page = 1
 
-    async with httpx.AsyncClient(headers = {"User-Agent": "Mozilla/5.0"}) as client:
+    async with httpx.AsyncClient(headers={"User-Agent": "Mozilla/5.0"}) as client:
         while True:
             logger.info("Страница %s начала парситься в базу", page)
             params = {
                 "page": f"page-{page}",
-                "bxajaxid": "d609bce6ada86eff0b6f7e49e6bae904"
+                "bxajaxid": "d609bce6ada86eff0b6f7e49e6bae904",
             }
             response = await client.get(url, params=params)
 

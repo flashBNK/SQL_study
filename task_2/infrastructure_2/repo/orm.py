@@ -1,12 +1,11 @@
-from sqlalchemy.dialects.postgresql import insert
+import logging
 
-from task_2.infrastructure_2.database import async_session_factory
+from sqlalchemy.dialects.postgresql import insert
 from task_2.applications.parse import converting_in_scheme
+from task_2.infrastructure_2.database import async_session_factory
 from task_2.infrastructure_2.models.models import SpimexTradingResults
 
-import logging
 logger = logging.getLogger(__name__)
-
 
 
 async def insert_trading_results():
@@ -24,16 +23,14 @@ async def insert_trading_results():
                     "volume": trading_result.volume,
                     "count": trading_result.count,
                     "total": trading_result.total,
-                    "date": trading_result.date
+                    "date": trading_result.date,
                 }
             )
 
             if len(batch) >= 500:
                 stmt = insert(SpimexTradingResults).values(batch)
 
-                result = stmt.on_conflict_do_nothing(
-                    constraint="unique_exchange_product_date"
-                )
+                result = stmt.on_conflict_do_nothing(constraint="unique_exchange_product_date")
 
                 await session.execute(result)
                 await session.commit()
@@ -43,9 +40,7 @@ async def insert_trading_results():
         if batch:
             stmt = insert(SpimexTradingResults).values(batch)
 
-            result = stmt.on_conflict_do_nothing(
-                constraint="unique_exchange_product_date"
-            )
+            result = stmt.on_conflict_do_nothing(constraint="unique_exchange_product_date")
 
             await session.execute(result)
 

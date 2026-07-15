@@ -1,8 +1,10 @@
 import asyncio
+
 from task_2.infrastructure_2.database import BaseModel, engine
 from task_2.infrastructure_2.repo.orm import insert_trading_results
 
 from logging_config import setup_logging
+
 setup_logging("DEBUG")
 
 

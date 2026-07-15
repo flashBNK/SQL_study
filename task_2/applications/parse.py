@@ -1,13 +1,14 @@
+import logging
 import re
+from datetime import datetime
+from decimal import Decimal
+from io import BytesIO
+
 import pandas
 import pdfplumber
-from task_2.applications.models import TradingResults
-from io import BytesIO
-from datetime import datetime
-
 from task_2.applications.downloader import get_spimex_files
+from task_2.applications.models import TradingResults
 
-import logging
 logger = logging.getLogger(__name__)
 
 pandas.set_option("display.max_columns", None)
@@ -40,13 +41,21 @@ async def converting_in_scheme():
                                 exchange_product_id=row[1],
                                 exchange_product_name=row[2],
                                 delivery_basis_name=row[3],
-                                volume=row[4], total=row[5],
+                                volume=row[4],
+                                total=row[5],
                                 count=row[14],
-                                date=datetime.strptime(date, "%d.%m.%Y"))
+                                date=datetime.strptime(date, "%d.%m.%Y"),
+                            )
 
                             yield result
                         except Exception as e:
-                            logger.error("Файл: %s \nДата: %s \nСтрока: %s \nОшибка: %s", bull.url, date, row, e)
+                            logger.error(
+                                "Файл: %s \nДата: %s \nСтрока: %s \nОшибка: %s",
+                                bull.url,
+                                date,
+                                row,
+                                e,
+                            )
                             continue
 
                 if row[1] == "Единица измерения: Метрическая тонна":
@@ -62,7 +71,7 @@ async def converting_in_scheme():
 
                 date = None
 
-                for i, word in enumerate(words):
+                for _, word in enumerate(words):
                     if date_re.fullmatch(word["text"]):
                         date = word["text"]
                         date = datetime.strptime(date, "%d.%m.%Y")
@@ -72,7 +81,6 @@ async def converting_in_scheme():
                     logger.error("Файл слишком старый %s", date)
 
                 for page_num, page in enumerate(pdf.pages):
-
                     if page_num == 0:
                         metric_top = None
 
@@ -100,7 +108,6 @@ async def converting_in_scheme():
                             continue
 
                         for row in table:
-
                             if row is None:
                                 continue
 
@@ -118,25 +125,27 @@ async def converting_in_scheme():
                                         exchange_product_id=clean(row[0]),
                                         exchange_product_name=clean(row[1]),
                                         delivery_basis_name=clean(row[2]),
-                                        volume=to_int(row[3]),
-                                        total=to_int(float(row[4])),
-                                        count=to_int(row[13]),
-                                        date=date
+                                        volume=Decimal(row[3]),
+                                        total=Decimal(row[4]),
+                                        count=Decimal(row[13]),
+                                        date=date,
                                     )
 
                                     yield result
 
                                 except Exception as e:
-                                    logger.error("Файл: %s \nДата: %s \nСтрока: %s \nОшибка: %s", bull.url, date, row, e)
+                                    logger.error(
+                                        "Файл: %s \nДата: %s \nСтрока: %s \nОшибка: %s",
+                                        bull.url,
+                                        date,
+                                        row,
+                                        e,
+                                    )
                                     continue
         logger.debug("Файл проверен")
-
 
 
 def clean(value):
     if isinstance(value, str):
         return " ".join(value.split())
     return value
-
-def to_int(value):
-    return int("".join(str(value).split(" ")))

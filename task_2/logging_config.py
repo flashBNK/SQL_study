@@ -1,5 +1,6 @@
 import logging.config
 
+
 def setup_logging(level: str = "INFO") -> None:
     logging.config.dictConfig(
         {

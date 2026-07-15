@@ -1,14 +1,16 @@
-from pydantic import BaseModel
 from datetime import datetime
+from decimal import Decimal
+
+from pydantic import BaseModel
 
 
 class TradingResults(BaseModel):
     exchange_product_id: str
     exchange_product_name: str
     delivery_basis_name: str
-    volume: int | None
-    total: int | None
-    count: int | None
+    volume: Decimal | None
+    total: Decimal | None
+    count: Decimal | None
     date: datetime
 
 
