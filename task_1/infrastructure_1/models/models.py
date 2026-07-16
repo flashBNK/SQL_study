@@ -4,15 +4,13 @@ from decimal import Decimal
 from sqlalchemy import ForeignKey, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from task_1.infrastructure_1.database import BaseModel
+from infrastructure_1.database import BaseModel
 
 
 class Genre(BaseModel):
     __tablename__ = "genre"
 
-    __table_args__ = (
-        UniqueConstraint('name', name="unique_genre_name"),
-    )
+    __table_args__ = (UniqueConstraint("name", name="unique_genre_name"),)
 
     id: Mapped[int] = mapped_column(primary_key=True)
     name: Mapped[str] = mapped_column(unique=True)
@@ -23,9 +21,7 @@ class Genre(BaseModel):
 class Author(BaseModel):
     __tablename__ = "author"
 
-    __table_args__ = (
-        UniqueConstraint('name', name="unique_author_name"),
-    )
+    __table_args__ = (UniqueConstraint("name", name="unique_author_name"),)
 
     id: Mapped[int] = mapped_column(primary_key=True)
     name: Mapped[str] = mapped_column(unique=True)
@@ -53,9 +49,7 @@ class Book(BaseModel):
 class City(BaseModel):
     __tablename__ = "city"
 
-    __table_args__ = (
-        UniqueConstraint('name', name="unique_city_name"),
-    )
+    __table_args__ = (UniqueConstraint("name", name="unique_city_name"),)
 
     id: Mapped[int] = mapped_column(primary_key=True)
     name: Mapped[str] = mapped_column(unique=True)
@@ -67,9 +61,7 @@ class City(BaseModel):
 class Client(BaseModel):
     __tablename__ = "client"
 
-    __table_args__ = (
-        UniqueConstraint('email', name="unique_client_email"),
-    )
+    __table_args__ = (UniqueConstraint("email", name="unique_client_email"),)
 
     id: Mapped[int] = mapped_column(primary_key=True)
     name: Mapped[str]
@@ -111,7 +103,7 @@ class Step(BaseModel):
     __tablename__ = "step"
 
     __table_args__ = (
-        UniqueConstraint('processing_stage', name="unique_step_processing_stage"),
+        UniqueConstraint("processing_stage", name="unique_step_processing_stage"),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)

@@ -31,5 +31,5 @@ pip install -r requirements.txt
 Запуск выполняется без аргументов:
 
 ```powershell
-python main.py
+python3.13 main.py
 ```

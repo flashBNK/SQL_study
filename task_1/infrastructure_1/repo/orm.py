@@ -1,7 +1,16 @@
 from sqlalchemy import select
 
-from task_1.infrastructure_1.database import async_session_factory
-from task_1.infrastructure_1.models.models import Book, Genre, Author, Step, BuyBook, Buy, BuyStep, Client
+from infrastructure_1.database import async_session_factory
+from infrastructure_1.models.models import (
+    Book,
+    Genre,
+    Author,
+    Step,
+    BuyBook,
+    Buy,
+    BuyStep,
+    Client,
+)
 
 
 async def find_buys_by_client(client_name: str):
@@ -49,4 +58,6 @@ async def find_steps_by_buy(buy_id: int):
         rows = (await session.execute(stmt)).all()
 
         for client_name, processing_stage, start, end in rows:
-            print(f"{client_name} | {processing_stage}: {start.strftime('%Y-%m-%d %H:%M')} - {end.strftime('%Y-%m-%d %H:%M') if end else "В пути"}")
+            print(
+                f"{client_name} | {processing_stage}: {start.strftime('%Y-%m-%d %H:%M')} - {end.strftime('%Y-%m-%d %H:%M') if end else "В пути"}"
+            )

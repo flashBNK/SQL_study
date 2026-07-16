@@ -3,29 +3,37 @@ from datetime import datetime
 from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert
 
-from task_1.infrastructure_1.database import async_session_factory
-from task_1.infrastructure_1.models.models import Book, Genre, Author, Step, BuyBook, Buy, BuyStep, Client, City
+from infrastructure_1.database import async_session_factory
+from infrastructure_1.models.models import (
+    Book,
+    Genre,
+    Author,
+    Step,
+    BuyBook,
+    Buy,
+    BuyStep,
+    Client,
+    City,
+)
 
 
-async def insert_start_data():
+async def insert_data():
     async with async_session_factory() as session:
         stmt = insert(Genre).values([{"name": "Антиутопия"}, {"name": "Фэнтези"}])
-        result = stmt.on_conflict_do_nothing(
-            constraint="unique_genre_name"
-        )
+        result = stmt.on_conflict_do_nothing(constraint="unique_genre_name")
         await session.execute(result)
 
-        dystopia = await session.scalar(
-            select(Genre).where(Genre.name == "Антиутопия")
-        )
-        fantasy = await session.scalar(
-            select(Genre).where(Genre.name == "Фэнтези")
-        )
+        dystopia = await session.scalar(select(Genre).where(Genre.name == "Антиутопия"))
+        fantasy = await session.scalar(select(Genre).where(Genre.name == "Фэнтези"))
 
-        stmt = insert(Author).values([{"name": "Евгений Замятин"}, {"name": "Джоан Роулинг"}, {"name": "Джордж Оруэлл"}])
-        result = stmt.on_conflict_do_nothing(
-            constraint="unique_author_name"
+        stmt = insert(Author).values(
+            [
+                {"name": "Евгений Замятин"},
+                {"name": "Джоан Роулинг"},
+                {"name": "Джордж Оруэлл"},
+            ]
         )
+        result = stmt.on_conflict_do_nothing(constraint="unique_author_name")
         await session.execute(result)
 
         author1 = await session.scalar(
@@ -38,21 +46,27 @@ async def insert_start_data():
             select(Author).where(Author.name == "Джордж Оруэлл")
         )
 
-        stmt = insert(City).values([{"name": "Москва", "delivery_time": 2}, {"name": "Сургут", "delivery_time": 5}])
-        result = stmt.on_conflict_do_nothing(
-            constraint="unique_city_name"
+        stmt = insert(City).values(
+            [
+                {"name": "Москва", "delivery_time": 2},
+                {"name": "Сургут", "delivery_time": 5},
+            ]
         )
+        result = stmt.on_conflict_do_nothing(constraint="unique_city_name")
         await session.execute(result)
 
-        city1 = await session.scalar(
-            select(City).where(City.name == "Москва")
-        )
-        city2 = await session.scalar(
-            select(City).where(City.name == "Сургут")
-        )
+        city1 = await session.scalar(select(City).where(City.name == "Москва"))
+        city2 = await session.scalar(select(City).where(City.name == "Сургут"))
 
-        session.add_all([{"processing_stage": "сборка"}, {"processing_stage": "доставка"}, {"processing_stage": "получение"}])
-        await session.flush()
+        stmt = insert(Step).values(
+            [
+                {"processing_stage": "сборка"},
+                {"processing_stage": "доставка"},
+                {"processing_stage": "получение"},
+            ]
+        )
+        result = stmt.on_conflict_do_nothing(constraint="unique_step_processing_stage")
+        await session.execute(result)
 
         step1 = await session.scalar(
             select(Step).where(Step.processing_stage == "сборка")
@@ -80,7 +94,15 @@ async def insert_start_data():
             author_id=author3.id,
         )
 
-        harry_potter_titles = ["Гарри Поттер и философский камень", "Гарри Поттер и Тайная комната", "Гарри Поттер и узник Азкабана", "Гарри Поттер и Кубок огня", "Гарри Поттер и Орден Феникса", "Гарри Поттер и Принц-полукровка", "Гарри Поттер и Дары Смерти"]
+        harry_potter_titles = [
+            "Гарри Поттер и философский камень",
+            "Гарри Поттер и Тайная комната",
+            "Гарри Поттер и узник Азкабана",
+            "Гарри Поттер и Кубок огня",
+            "Гарри Поттер и Орден Феникса",
+            "Гарри Поттер и Принц-полукровка",
+            "Гарри Поттер и Дары Смерти",
+        ]
         harry_potter_books = []
 
         for title in harry_potter_titles:
@@ -96,15 +118,18 @@ async def insert_start_data():
         session.add_all([book1, book2, *harry_potter_books])
         await session.flush()
 
-
-
-        stmt = insert(Client).values([{"name": "Александр", "email": "alex123@gmail.com", "city_id": city1.id},
-                                      {"name": "Алексей", "email": "leha123@gmail.com", "city_id": city1.id},
-                                      {"name": "Тимур", "email": "Tima123@gmail.com", "city_id": city2.id},
-                                      ])
-        result = stmt.on_conflict_do_nothing(
-            constraint="unique_client_email"
+        stmt = insert(Client).values(
+            [
+                {
+                    "name": "Александр",
+                    "email": "alex123@gmail.com",
+                    "city_id": city1.id,
+                },
+                {"name": "Алексей", "email": "leha123@gmail.com", "city_id": city1.id},
+                {"name": "Тимур", "email": "Tima123@gmail.com", "city_id": city2.id},
+            ]
         )
+        result = stmt.on_conflict_do_nothing(constraint="unique_client_email")
         await session.execute(result)
 
         client1 = await session.scalar(
@@ -118,8 +143,6 @@ async def insert_start_data():
         client3 = await session.scalar(
             select(Client).where(Client.email == "Tima123@gmail.com")
         )
-
-
 
         buy_alex = Buy(
             wishes="Доставка до двери",
@@ -198,7 +221,6 @@ async def insert_start_data():
                 buy_id=buy_alex.id,
                 step_id=step3.id,
             ),
-
             BuyStep(
                 start=datetime(2026, 6, 4, 11, 0),
                 end=datetime(2026, 6, 4, 13, 0),
@@ -211,7 +233,6 @@ async def insert_start_data():
                 buy_id=buy_leha.id,
                 step_id=step2.id,
             ),
-
             BuyStep(
                 start=datetime(2026, 7, 5, 14, 0),
                 end=None,
@@ -221,6 +242,5 @@ async def insert_start_data():
         ]
 
         session.add_all(buy_steps)
-
 
         await session.commit()
