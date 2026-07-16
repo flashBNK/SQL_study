@@ -6,6 +6,7 @@ from io import BytesIO
 
 import pandas
 import pdfplumber
+
 from applications.downloader import get_spimex_files
 from applications.models import TradingResults
 

@@ -3,6 +3,7 @@ from decimal import Decimal
 
 from sqlalchemy import UniqueConstraint, func
 from sqlalchemy.orm import Mapped, mapped_column
+
 from infrastructure_2.database import BaseModel
 
 

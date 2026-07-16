@@ -1,6 +1,7 @@
 import logging
 
 from sqlalchemy.dialects.postgresql import insert
+
 from applications.parse import converting_in_scheme
 from infrastructure_2.database import async_session_factory
 from infrastructure_2.models.models import SpimexTradingResults

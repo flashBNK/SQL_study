@@ -4,6 +4,7 @@ from urllib.parse import urljoin
 
 import httpx
 from bs4 import BeautifulSoup
+
 from applications.models import Bulletin
 
 logger = logging.getLogger(__name__)

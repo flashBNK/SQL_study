@@ -12,7 +12,13 @@
 ## Установка
 
 ```bash
-pip install -r requirements.txt
+poetry install
+```
+
+Или через синтаксис Makefile
+
+```bash
+make install
 ```
 
 ## Настройка подключения к БД
@@ -28,5 +34,11 @@ pip install -r requirements.txt
 Запуск выполняется без аргументов:
 
 ```bash
-py main.py
+poetry run python main.py
+```
+
+Или через синтаксис Makefile
+
+```bash
+make run
 ```
