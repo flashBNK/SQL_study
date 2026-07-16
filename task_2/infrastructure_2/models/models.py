@@ -3,7 +3,7 @@ from decimal import Decimal
 
 from sqlalchemy import UniqueConstraint, func
 from sqlalchemy.orm import Mapped, mapped_column
-from task_2.infrastructure_2.database import BaseModel
+from infrastructure_2.database import BaseModel
 
 
 class SpimexTradingResults(BaseModel):

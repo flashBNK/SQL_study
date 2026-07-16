@@ -6,8 +6,8 @@ from io import BytesIO
 
 import pandas
 import pdfplumber
-from task_2.applications.downloader import get_spimex_files
-from task_2.applications.models import TradingResults
+from applications.downloader import get_spimex_files
+from applications.models import TradingResults
 
 logger = logging.getLogger(__name__)
 

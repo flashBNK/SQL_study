@@ -1,9 +1,9 @@
 import logging
 
 from sqlalchemy.dialects.postgresql import insert
-from task_2.applications.parse import converting_in_scheme
-from task_2.infrastructure_2.database import async_session_factory
-from task_2.infrastructure_2.models.models import SpimexTradingResults
+from applications.parse import converting_in_scheme
+from infrastructure_2.database import async_session_factory
+from infrastructure_2.models.models import SpimexTradingResults
 
 logger = logging.getLogger(__name__)
 
