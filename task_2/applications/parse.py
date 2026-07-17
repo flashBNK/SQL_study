@@ -126,9 +126,9 @@ async def converting_in_scheme():
                                         exchange_product_id=clean(row[0]),
                                         exchange_product_name=clean(row[1]),
                                         delivery_basis_name=clean(row[2]),
-                                        volume=Decimal(row[3]),
-                                        total=Decimal(row[4]),
-                                        count=Decimal(row[13]),
+                                        volume=Decimal(str(row[3]).replace(" ", "")),
+                                        total=Decimal(str(row[4]).replace(" ", "")),
+                                        count=int(str(row[13]).replace(" ", "")),
                                         date=date,
                                     )
 

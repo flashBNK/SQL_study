@@ -2,14 +2,26 @@
 
 Если виртуальное окружение еще не создано:
 
-```powershell
-python3.13 -m venv venv
+```bash
+python -m venv venv
 ```
 
-Активация окружения:
+Активируйте его:
 
+**Windows:**
 ```powershell
-venv\bin\activate
+venv\Scripts\Activate.ps1
+```
+
+Или
+
+```cmd
+venv\Scripts\activate.bat
+```
+
+**Linux / macOS:**
+```bash
+source venv/bin/activate
 ```
 
 Установка зависимостей:

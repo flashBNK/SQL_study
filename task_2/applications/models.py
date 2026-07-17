@@ -10,7 +10,7 @@ class TradingResults(BaseModel):
     delivery_basis_name: str
     volume: Decimal | None
     total: Decimal | None
-    count: Decimal | None
+    count: int | None
     date: datetime
 
 

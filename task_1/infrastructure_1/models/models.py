@@ -32,8 +32,10 @@ class Author(BaseModel):
 class Book(BaseModel):
     __tablename__ = "book"
 
+    __table_args__ = (UniqueConstraint("title", name="unique_book_title"),)
+
     id: Mapped[int] = mapped_column(primary_key=True)
-    title: Mapped[str]
+    title: Mapped[str] = mapped_column(unique=True)
     price: Mapped[Decimal]
     amount: Mapped[int] = mapped_column(default=0)
 

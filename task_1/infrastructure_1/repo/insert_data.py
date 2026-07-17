@@ -94,6 +94,31 @@ async def insert_data():
             author_id=author3.id,
         )
 
+        stmt = insert(Book).values(
+            [
+                {
+                    "title": "Мы",
+                    "price": Decimal("700.00"),
+                    "amount": 100,
+                    "genre_id": dystopia.id,
+                    "author_id": author1.id,
+                },
+                {
+                    "title": "1984",
+                    "price": Decimal("800.00"),
+                    "amount": 60,
+                    "genre_id": dystopia.id,
+                    "author_id": author3.id,
+                },
+            ]
+        )
+        result = stmt.on_conflict_do_nothing(constraint="unique_book_title")
+        await session.execute(result)
+
+        book1 = await session.scalar(select(Book).where(Book.title == "Мы"))
+
+        book2 = await session.scalar(select(Book).where(Book.title == "1984"))
+
         harry_potter_titles = [
             "Гарри Поттер и философский камень",
             "Гарри Поттер и Тайная комната",
@@ -106,17 +131,38 @@ async def insert_data():
         harry_potter_books = []
 
         for title in harry_potter_titles:
-            book = Book(
-                title=title,
-                price=Decimal("1000.00"),
-                amount=150,
-                genre_id=fantasy.id,
-                author_id=author2.id,
-            )
+            book = {
+                "title": title,
+                "price": Decimal("1000.00"),
+                "amount": 150,
+                "genre_id": fantasy.id,
+                "author_id": author2.id,
+            }
             harry_potter_books.append(book)
 
-        session.add_all([book1, book2, *harry_potter_books])
-        await session.flush()
+        stmt = insert(Book).values(harry_potter_books)
+        result = stmt.on_conflict_do_nothing(constraint="unique_book_title")
+        await session.execute(result)
+
+        harry_potter_book_1 = await session.scalar(
+            select(Book).where(Book.title == "Гарри Поттер и философский камень")
+        )
+
+        harry_potter_book_2 = await session.scalar(
+            select(Book).where(Book.title == "Гарри Поттер и Тайная комната")
+        )
+
+        harry_potter_book_3 = await session.scalar(
+            select(Book).where(Book.title == "Гарри Поттер и узник Азкабана")
+        )
+
+        harry_potter_book_4 = await session.scalar(
+            select(Book).where(Book.title == "Гарри Поттер и Кубок огня")
+        )
+
+        harry_potter_book_5 = await session.scalar(
+            select(Book).where(Book.title == "Гарри Поттер и Орден Феникса")
+        )
 
         stmt = insert(Client).values(
             [
@@ -175,27 +221,27 @@ async def insert_data():
             ),
             BuyBook(
                 amount=2,
-                book_id=harry_potter_books[0].id,
+                book_id=harry_potter_book_1.id,
                 buy_id=buy_leha.id,
             ),
             BuyBook(
                 amount=1,
-                book_id=harry_potter_books[1].id,
+                book_id=harry_potter_book_2.id,
                 buy_id=buy_leha.id,
             ),
             BuyBook(
                 amount=1,
-                book_id=harry_potter_books[2].id,
+                book_id=harry_potter_book_3.id,
                 buy_id=buy_timur.id,
             ),
             BuyBook(
                 amount=1,
-                book_id=harry_potter_books[3].id,
+                book_id=harry_potter_book_4.id,
                 buy_id=buy_timur.id,
             ),
             BuyBook(
                 amount=1,
-                book_id=harry_potter_books[4].id,
+                book_id=harry_potter_book_5.id,
                 buy_id=buy_timur.id,
             ),
         ]
