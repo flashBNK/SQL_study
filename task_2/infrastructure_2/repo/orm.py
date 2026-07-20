@@ -1,4 +1,5 @@
 import logging
+import time
 
 from sqlalchemy.dialects.postgresql import insert
 
@@ -11,8 +12,10 @@ logger = logging.getLogger(__name__)
 
 async def insert_trading_results():
     async with async_session_factory() as session:
+        time0 = time.perf_counter()
         batch = []
         async for trading_result in converting_in_scheme():
+            t0 = time.perf_counter()
             batch.append(
                 {
                     "exchange_product_id": trading_result.exchange_product_id,
@@ -35,7 +38,7 @@ async def insert_trading_results():
 
                 await session.execute(result)
                 await session.commit()
-                logger.info("Батч из %s элементов отправлен в базу", len(batch))
+                logger.info("Батч из %s элементов отправлен в базу за %s", len(batch), time.perf_counter() - t0)
                 batch.clear()
 
         if batch:
@@ -46,4 +49,4 @@ async def insert_trading_results():
             await session.execute(result)
 
         await session.commit()
-        logger.info("Все новые данные внесены в базу")
+        logger.info("Все новые данные внесены в базу за %s", time.perf_counter() - time0)
